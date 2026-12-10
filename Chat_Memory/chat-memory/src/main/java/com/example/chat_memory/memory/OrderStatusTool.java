@@ -58,6 +58,7 @@ public class OrderStatusTool {
     String nextStatus = nextStage(currentStatus);
 
     OrderDTO updatedOrder = new OrderDTO(orderId, order.getCarrier(), nextStatus, order.getUserId(), order.getUserName());
+    orders.put(orderId,updatedOrder);
 
     return "New status of order id"+orderId+"is"+nextStatus;
 
