@@ -27,16 +27,28 @@ public class OrderStatusTool {
     }
   }
 
+  /** Normalizes "ord 1", "ORD1", "ord-1" -> "ORD-1" (same for USER). */
+  private String normalizeId(String id, String prefix){
+    if (id == null) {
+      return null;
+    }
+    String cleaned = id.trim().toUpperCase();
+    if (cleaned.startsWith(prefix)) {
+      cleaned = cleaned.substring(prefix.length()).replaceFirst("^[\\s\\-_:#]+", "");
+    }
+    return prefix + "-" + cleaned;
+  }
+
   public String nextStage(String currentStatus){
-    if (currentStatus.equals(OrderStatus.CREATED)){
+    if (currentStatus.equals(OrderStatus.CREATED.name())){
       return OrderStatus.PROCESSING.toString();
     }
 
-    else if (currentStatus.equals(OrderStatus.PROCESSING)){
+    else if (currentStatus.equals(OrderStatus.PROCESSING.name())){
       return OrderStatus.SHIPPED.toString();
     }
 
-    else if (currentStatus.equals(OrderStatus.SHIPPED)){
+    else if (currentStatus.equals(OrderStatus.SHIPPED.name())){
       return OrderStatus.DELIVERED.toString();
     }
 
@@ -45,8 +57,10 @@ public class OrderStatusTool {
 
   @Tool 
   public String getOrderStatus (@ToolParam (description = "Order Id") String orderId,@ToolParam (description = "User Id") String userId){
+    orderId = normalizeId(orderId, "ORD");
+    userId = normalizeId(userId, "USER");
     OrderDTO order = orders.get(orderId);
-    if (order!=null && !order.getUserId().equals(userId)){
+    if (order!=null && !order.getUserId().equalsIgnoreCase(userId)){
       return "Order Id:" +orderId+"does not belong to the User Id: "+userId;
     }
 
