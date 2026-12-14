@@ -1,4 +1,7 @@
 spring:
+  devtools:
+    restart:
+      enabled: false # Do not restart the app when classes change
   application:
     name: rag
   ai:
