@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: rag
+  ai:
+    model:
+      # Both openai and ollama starters are present; pick one provider per model type
+      chat: ollama
+      embedding: ollama
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    openai:
+      api-key: ${OPENAI_API_KEY:not-set}
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: qwen2.5:7b
+        temperature: 0.7
+      embedding:
+        model: nomic-embed-text
+  rag:
+    force-rebuild: true # Re-ingest and re-embed the documents on every startup
+    top-k: 4 # Maximum number of matching chunks retrieved for a query
+    similarity-threshold: 0.0 # Minimum similarity score (0.0 to 1.0); 0.0 accepts every match
+    chunk:
+      size: 800 # Target size of each chunk, in tokens
+      min-chunk-size: 200 # Minimum characters before a chunk may be cut at punctuation
+      min-chunk-to-embed: 50 # Chunks shorter than this many characters are discarded
+      max-num-chunks: 8192 # Maximum number of chunks generated from one document
+      keep-separator: true # Keep line breaks in the chunk text
+logging:
+  level:
+    root: INFO
+    '[org.springframework.ai]': INFO
