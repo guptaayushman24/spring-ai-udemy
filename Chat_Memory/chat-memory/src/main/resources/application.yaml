@@ -1,7 +1,27 @@
 spring:
   application:
     name: chat-memory
+  datasource:
+    url: jdbc:postgresql://localhost:5432/agentdb
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
   ai:
+    model:
+      # Both openai and ollama starters are present; use only Ollama for embeddings
+      embedding: ollama
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        schema-name: public
+        table-name: vector_store
     openai:
       # Ollama exposes an OpenAI-compatible API under /v1
       base-url: http://localhost:11434/v1
@@ -15,6 +35,9 @@ spring:
       chat:
         model: qwen2.5:7b
         temperature: 0.7
+      embedding:
+        options:
+          model: nomic-embed-text
 logging:
   level:
     root: INFO
