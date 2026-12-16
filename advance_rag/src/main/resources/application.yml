@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: advance-rag
+  datasource:
+    url: jdbc:postgresql://localhost:5432/agentdb
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  ai:
+    vectorstore:
+      pgvector:
+        table-name-for-chat-memory: vector_store
+        table-name-for-rag-memory: rag_vector_store
+        max-document-batch-size: 10000
+        initialize-schema: true
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 768 # nomic-embed-text
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: qwen2.5:7b
+        temperature: 0.7
+      embedding:
+        model: nomic-embed-text
+  rag:
+    force-rebuild: true
+    top-k: 4
+    similarity-threshold: 0.0
+    chunk:
+      size: 800
+      min-chunk-size: 200
+      min-chunk-to-embed: 50
+      max-num-chunks: 8192
+      keep-separator: true
+    pdf:
+      mode: page # How to split the PDF: "page" or "paragraph" (paragraph needs a PDF with a table of contents)
+      path: classpath:rag/files/qa-over-internal-docs/*.pdf # PDF files to ingest, relative to src/main/resources
+      pages-per-document: 1 # Number of PDF pages combined into one document (page mode)
+      left-alignment: true # Remove leading whitespace so every line is left-aligned
+      number-of-top-text-lines-to-delete: 0 # Lines removed from the top of each page, such as headers
+      number-of-bottom-text-lines-to-delete: 0 # Lines removed from the bottom of each page, such as footers
+
+logging:
+  level:
+    root: INFO
+    '[org.springframework.ai]': INFO
